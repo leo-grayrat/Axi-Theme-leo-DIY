@@ -32,6 +32,7 @@ switch (args._[0]) {
   case 'help':
     console.log('Usage:')
     console.log('  new [args] - Create new post on blog collection')
+    console.log('  import:* - Run one of the migration import commands from package.json')
     console.log('  info - Show this info message')
     console.log('  help - Show this help message')
     break

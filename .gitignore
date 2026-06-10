@@ -81,3 +81,10 @@ bunfig.toml
 bun.lockb
 
 AGENTS.md
+
+# import workspace
+/imports/raw/
+/imports/reports/
+/imports/review/
+/imports/state/
+/imports/tmp/
