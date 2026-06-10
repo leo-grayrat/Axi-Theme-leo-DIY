@@ -153,7 +153,16 @@ export function normalizeDate(input, fallback = new Date()) {
     return fallback.toISOString()
   }
 
-  const parsed = new Date(input)
+  const raw = String(input).trim()
+  const numeric = Number(raw)
+  const normalizedInput =
+    Number.isFinite(numeric) && /^\d+(\.\d+)?$/.test(raw)
+      ? raw.length <= 10
+        ? numeric * 1000
+        : numeric
+      : input
+
+  const parsed = new Date(normalizedInput)
   if (Number.isNaN(parsed.valueOf())) {
     return fallback.toISOString()
   }
