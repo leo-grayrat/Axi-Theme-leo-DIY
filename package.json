@@ -22,6 +22,7 @@
     "import:bangumi-blogs": "node src/scripts/import/bangumi-blogs.mjs",
     "import:bangumi-reviews": "node src/scripts/import/bangumi-reviews.mjs",
     "import:local-md": "node src/scripts/import/local-md.mjs",
+    "import:qzone-samples": "node src/scripts/import/qzone-samples.mjs",
     "import:qzone": "node src/scripts/import/qzone.mjs",
     "quality": "npm run lint && npm run sync && npm run type:check && npm run format",
     "yijiansilian": "npm run quality",

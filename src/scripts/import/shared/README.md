@@ -15,8 +15,10 @@ Implemented first-pass behavior:
 - `local-md`: scans local markdown files and maps them to `Notes` by default.
 - `bangumi-blogs`: accepts JSON or HTML and maps entries to `Blog/bangumi`.
 - `bangumi-reviews`: accepts JSON or HTML and maps entries to `Moments/review`.
-- `qzone`: accepts JSON or HTML and maps entries to `Moments/status`, while long items are
-  redirected into the manual review queue.
+- `qzone-samples`: turns captured QQ Zone browser samples into standardized JSON plus a validation
+  report.
+- `qzone`: imports standardized QQ Zone JSON into `Moments/status`, while long items are redirected
+  into the manual review queue.
 
 Still intentionally deferred for later rounds:
 
@@ -24,3 +26,33 @@ Still intentionally deferred for later rounds:
 - richer Bangumi page scraping
 - full BBCode compatibility
 - QQ Zone rich media conversion
+
+## QQ Zone-specific notes
+
+QQ Zone is intentionally treated as a sample-driven source.
+
+Current assumptions:
+
+- the user captures real samples in their own logged-in browser session
+- sample files are stored under `imports/raw/qzone/requests`, `screenshots`, and `notes`
+- the normalization step emits one standard JSON shape before final import
+
+Expected normalized fields:
+
+- `id`
+- `publishDate`
+- `content`
+- `images`
+- `sourceUrl`
+- `rawType`
+- `rawCapturedAt`
+- `rawRef`
+
+Supported `rawType` values:
+
+- `api-json`
+- `har-entry`
+- `html-fragment`
+
+Accuracy is not claimed until real samples have been normalized and manually verified against the
+captured screenshots or visible page content.
