@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content'
+
+import MomentLayout from '@/layouts/MomentPost.astro'
+import { getMomentsCollection, sortMDByDate } from '@/server'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const moments = sortMDByDate(await getMomentsCollection())
+  return moments.map((moment) => ({
+    params: { id: moment.id },
+    props: { moment }
+  }))
+}
+
+const { moment } = Astro.props
+const { Content } = await render(moment)
+---
+
+<MomentLayout {moment}>
+  <Content />
+</MomentLayout>

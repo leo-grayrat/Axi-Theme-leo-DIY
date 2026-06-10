@@ -1,0 +1,77 @@
+---
+import type { NoteEntry } from '@/types'
+
+import { getLocalizedEntryPath } from '@/server'
+import { cn } from '@/utils'
+import { FormattedDate, Icon } from '@/components/user'
+
+interface Props {
+  note: NoteEntry
+  class?: string
+}
+
+const { note, class: className } = Astro.props
+const href = getLocalizedEntryPath(note, Astro.currentLocale)
+const noteDate = note.data.updatedDate ?? note.data.publishDate
+
+const statusLabelMap = {
+  archived: 'Archived',
+  evergreen: 'Evergreen',
+  seedling: 'Seedling'
+} as const
+---
+
+<li class={cn('list-none', className)}>
+  <a
+    href={href}
+    data-astro-prefetch
+    class='group block rounded-2xl border border-border bg-card/70 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:bg-muted/60'
+  >
+    <div class='mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+      <FormattedDate date={noteDate} />
+      {
+        note.data.notebook && (
+          <span class='inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1'>
+            <Icon name='document' class='size-3.5' />
+            {note.data.notebook}
+          </span>
+        )
+      }
+      {
+        note.data.status && (
+          <span class='inline-flex items-center gap-1 rounded-full border border-border px-2 py-1'>
+            <Icon name='bulb' class='size-3.5' />
+            {statusLabelMap[note.data.status]}
+          </span>
+        )
+      }
+    </div>
+
+    <div class='flex items-start justify-between gap-3'>
+      <div class='min-w-0'>
+        <h2 class='text-lg font-medium text-foreground transition-colors group-hover:text-primary'>
+          {note.data.title}
+        </h2>
+        <p class='mt-2 line-clamp-3 text-sm text-muted-foreground'>{note.data.description}</p>
+      </div>
+      <Icon
+        name='document'
+        class='mt-1 size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary'
+      />
+    </div>
+
+    {
+      (note.data.series || note.data.aliases.length > 0 || note.data.tags.length > 0) && (
+        <div class='mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground'>
+          {note.data.series && <span class='rounded-full bg-muted px-2 py-1'>{note.data.series}</span>}
+          {note.data.aliases.slice(0, 2).map((alias: string) => (
+            <span class='rounded-full bg-muted px-2 py-1'>{alias}</span>
+          ))}
+          {note.data.tags.slice(0, 3).map((tag: string) => (
+            <span class='rounded-full border border-border px-2 py-1'>#{tag}</span>
+          ))}
+        </div>
+      )
+    }
+  </a>
+</li>

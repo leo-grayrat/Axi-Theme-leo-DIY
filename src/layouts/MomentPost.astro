@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets'
+
+import type { MomentEntry } from '@/types'
+import { Comment, MediumZoom } from '@/components/advanced'
+import { PageInfo } from '@/components/pages'
+import { FormattedDate, Icon } from '@/components/user'
+import PageLayout from '@/layouts/ContentLayout.astro'
+import { integ } from '@/site-config'
+
+interface Props {
+  moment: MomentEntry
+}
+
+const { moment } = Astro.props
+const { data } = moment
+
+const title = data.title || data.workTitle || 'Moment'
+const description = data.description || title
+const socialImage = data.workCover
+  ? typeof data.workCover.src === 'string'
+    ? data.workCover.src
+    : data.workCover.src.src
+  : '/images/social-card.png'
+const primaryColor = data.workCover?.color ?? data.heroImage?.color ?? 'hsl(var(--primary) / var(--tw-text-opacity))'
+---
+
+<PageLayout
+  meta={{ articleDate: data.publishDate.toISOString(), description, ogImage: socialImage, title }}
+  highlightColor={primaryColor}
+  back='/moments'
+>
+  <Fragment slot='header'>
+    <div class='space-y-5'>
+      <div class='flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+        <FormattedDate class='font-sans' date={data.publishDate} />
+        <span class='inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1'>
+          <Icon name={data.kind === 'review' ? 'quote' : 'message'} class='size-4' />
+          {data.kind === 'review' ? 'Review' : 'Status'}
+        </span>
+        {data.workTitle && (
+          <span class='inline-flex items-center gap-1 rounded-full border border-border px-2 py-1'>
+            <Icon name='play' class='size-4' />
+            {data.workTitle}
+          </span>
+        )}
+      </div>
+
+      <h1 class='text-2xl font-medium sm:text-3xl'>{title}</h1>
+
+      {
+        data.description && (
+          <blockquote class='max-w-2xl text-sm italic text-muted-foreground'>
+            <q>{data.description}</q>
+          </blockquote>
+        )
+      }
+
+      {!data.draft && data.comment && <PageInfo class='italic' path={Astro.url.pathname} />}
+
+      {
+        (data.workCover || data.images.length > 0) && (
+          <div class='grid gap-3 sm:grid-cols-2'>
+            {
+              data.workCover && (
+                <Image
+                  src={data.workCover.src}
+                  alt={data.workCover.alt || title}
+                  width={data.workCover.width || 800}
+                  height={data.workCover.height || 800}
+                  class='h-full w-full rounded-2xl object-cover'
+                />
+              )
+            }
+            {data.images.slice(0, data.workCover ? 3 : 4).map((image) => (
+              <Image
+                src={image.src}
+                alt={image.alt || title}
+                width={image.width || 800}
+                height={image.height || 800}
+                class='h-full w-full rounded-2xl object-cover'
+              />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </Fragment>
+
+  <slot />
+
+  <Fragment slot='bottom'>
+    {!data.draft && data.comment && <Comment class='mt-3 sm:mt-6' />}
+  </Fragment>
+</PageLayout>
+
+{integ.mediumZoom.enable && <MediumZoom />}

@@ -43,6 +43,8 @@ export const theme: ThemeUserConfig = {
   header: {
     menu: [
       { title: 'Blog', link: '/blog/tech' },
+      { title: 'Notes', link: '/notes' },
+      { title: 'Moments', link: '/moments' },
       { title: 'Academic', link: '/academic' },
       { title: 'Projects', link: '/projects' },
       { title: 'Links', link: '/links' },

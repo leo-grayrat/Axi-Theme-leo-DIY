@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content'
+
+import { getNotesCollection, sortMDByDate } from '@/server'
+import NoteLayout from '@/layouts/NotePost.astro'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const notes = sortMDByDate(await getNotesCollection())
+  return notes.map((note) => ({
+    params: { id: note.id },
+    props: { note, notes }
+  }))
+}
+
+const { note, notes } = Astro.props
+const { Content, headings, remarkPluginFrontmatter } = await render(note)
+---
+
+<NoteLayout {note} {notes} {headings} {remarkPluginFrontmatter}>
+  <Content />
+</NoteLayout>

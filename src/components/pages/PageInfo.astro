@@ -1,14 +1,14 @@
 ---
 import { cn } from '@/utils'
 
-const { class: className, hideComment, ...props } = Astro.props
+const { class: className, hideComment, path: customPath, ...props } = Astro.props
 
 const normalizePath = (path: string) => {
   if (path === '/') return path
   return path.endsWith('/') ? path.slice(0, -1) : path
 }
 
-const path = normalizePath(Astro.url.pathname)
+const path = normalizePath(customPath || Astro.url.pathname)
 ---
 
 <div class={cn('text-base text-sm text-muted-foreground', className)} {...props}>

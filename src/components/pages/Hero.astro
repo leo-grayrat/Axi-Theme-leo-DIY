@@ -6,8 +6,10 @@ import { PageInfo } from '.'
 import { FormattedDate, Icon } from '@/components/user'
 
 interface Props {
-  data: InferEntrySchema<'blog'> | InferEntrySchema<'blogEn'>
+  data: InferEntrySchema<'blog'> | InferEntrySchema<'blogEn'> | InferEntrySchema<'notes'>
   remarkPluginFrontmatter: Record<string, unknown>
+  path?: string
+  tagHrefBase?: string | false
 }
 
 const {
@@ -20,11 +22,14 @@ const {
     updatedDate,
     comment: enableComment,
     tags,
-    language,
-    pixivLink
+    language
   },
-  remarkPluginFrontmatter
+  remarkPluginFrontmatter,
+  path,
+  tagHrefBase = Astro.currentLocale === 'en' ? '/en/tags' : '/tags'
 } = Astro.props
+
+const pixivLink = 'pixivLink' in Astro.props.data ? Astro.props.data.pixivLink : undefined
 
 const dateTimeOptions: Intl.DateTimeFormatOptions = {
   month: 'short'
@@ -120,14 +125,20 @@ const imageAlt: string = (heroImage?.alt || title) as string
           <Icon name='hashtag' class='size-5' />
           {tags.map((tag: string, i: number) => (
             <div>
-              <a
-                aria-label={`View more blogs with the tag ${tag}`}
-                class='hover:underline hover:underline-offset-4'
-                data-pagefind-filter='tag'
-                href={`/tags/${tag}`}
-              >
-                {tag}
-              </a>
+              {
+                tagHrefBase ? (
+                  <a
+                    aria-label={`View more blogs with the tag ${tag}`}
+                    class='hover:underline hover:underline-offset-4'
+                    data-pagefind-filter='tag'
+                    href={`${tagHrefBase}/${tag}`}
+                  >
+                    {tag}
+                  </a>
+                ) : (
+                  <span>{tag}</span>
+                )
+              }
               {i < tags.length - 1 && '/'}
             </div>
           ))}
@@ -142,7 +153,7 @@ const imageAlt: string = (heroImage?.alt || title) as string
 
   <div class='mt-3 italic'>
     <blockquote class='text-sm text-muted-foreground'><q>{description}</q></blockquote>
-    {!draft && enableComment && <PageInfo class='mt-1' />}
+    {!draft && enableComment && <PageInfo class='mt-1' path={path} />}
   </div>
 </div>
 

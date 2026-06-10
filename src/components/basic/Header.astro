@@ -18,6 +18,10 @@ const categories = BLOG_CATEGORY_ORDER
 
 // 处理 trailingSlash: 'never' 配置的辅助函数
 function getLocalizedUrl(locale: string | undefined, path: string) {
+  if (locale === 'en' && (path.startsWith('/notes') || path.startsWith('/moments'))) {
+    return path
+  }
+
   let url = getRelativeLocaleUrl(locale || 'zh', path)
   // 移除尾部斜杠（除了根路径 /）
   if (url !== '/' && url.endsWith('/')) {

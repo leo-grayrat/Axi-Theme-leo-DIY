@@ -1,32 +1,42 @@
 ---
-import type { BlogPostEntry } from '@/types'
+import type { LongformEntry } from '@/types'
 
 import { cn } from '@/utils'
 
 type Props = {
   id: string
-  collections: BlogPostEntry[]
+  collections: LongformEntry[]
   class?: string
 }
 
 // Get the requested entry
 const { id, collections, class: className } = Astro.props
-const path = Astro.url.pathname.split('/').slice(0, -1).join('/')
 
 // Get the current post and its category
 const currentPost = collections.find((x) => x.id === id)
-const currentCategory = currentPost?.data.category
+const currentCategory =
+  currentPost && 'category' in currentPost.data ? currentPost.data.category : undefined
 
 // Filter collections if category exists
 let navigationCollections = collections
 if (currentCategory) {
-  navigationCollections = collections.filter((x) => x.data.category === currentCategory)
+  navigationCollections = collections.filter(
+    (x) => 'category' in x.data && x.data.category === currentCategory
+  )
 }
 
 // Get the next and prev entries (modulo to wrap index)
 const index = navigationCollections.findIndex((x) => x.id === id)
 const prev = navigationCollections[index - 1]
 const next = navigationCollections[index + 1]
+const pathSegments = Astro.url.pathname.split('/').filter(Boolean)
+const localePrefix = pathSegments[0] === 'en' ? '/en' : ''
+const sectionIndex = pathSegments[0] === 'en' ? 1 : 0
+const section = pathSegments[sectionIndex]
+
+function getEntryHref(entry: LongformEntry) {
+  return `${localePrefix}/${section}/${entry.id}`
+}
 ---
 
 <div class={cn('flex max-sm:flex-col sm:justify-between gap-2', className)}>
@@ -34,7 +44,7 @@ const next = navigationCollections[index + 1]
     {
       prev && (
         <a
-          href={`${path}/${prev.id}`}
+          href={getEntryHref(prev)}
           class='group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 no-underline transition-colors duration-300 hover:bg-muted max-sm:max-w-[80%] sm:flex'
         >
           <svg
@@ -70,7 +80,7 @@ const next = navigationCollections[index + 1]
     {
       next && (
         <a
-          href={`${path}/${next.id}`}
+          href={getEntryHref(next)}
           class='group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 text-right no-underline transition-colors duration-300 hover:bg-muted max-sm:float-end max-sm:max-w-[80%] sm:flex'
         >
           <p class='truncate font-medium transition-colors'>{next.data.title}</p>

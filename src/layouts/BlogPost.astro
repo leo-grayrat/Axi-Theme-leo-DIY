@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import type { CollectionEntry } from 'astro:content'
+import type { LongformEntry } from '@/types'
 
 // Plugin styles
 import 'katex/dist/katex.min.css'
@@ -11,17 +11,19 @@ import PageLayout from '@/layouts/ContentLayout.astro'
 import { integ } from '@/site-config'
 
 interface Props {
-  post: CollectionEntry<'blog'> | CollectionEntry<'blogEn'>
-  posts: CollectionEntry<'blog'>[] | CollectionEntry<'blogEn'>[]
+  post: LongformEntry
+  posts: LongformEntry[]
   headings: MarkdownHeading[]
   remarkPluginFrontmatter: Record<string, unknown>
+  back?: string
 }
 
 const {
   post: { id, data },
   posts,
   headings,
-  remarkPluginFrontmatter
+  remarkPluginFrontmatter,
+  back
 } = Astro.props
 
 const {
@@ -46,11 +48,11 @@ const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--tw-tex
 <PageLayout
   meta={{ articleDate, description, ogImage: socialImage, title }}
   highlightColor={primaryColor}
-  back='/blog'
+  back={back || '/blog'}
 >
   {!!headings.length && <TOC {headings} slot='sidebar' />}
 
-  <Hero {data} {remarkPluginFrontmatter} slot='header' />
+  <Hero {data} {remarkPluginFrontmatter} path={Astro.url.pathname} slot='header' />
 
   <slot />
 
