@@ -4,26 +4,17 @@ import { Icon } from '@/components/user'
 import LanguageSwitch from '@/components/user/LanguageSwitch.astro'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { getBlogCollection, getUniqueCategories } from '@/server'
+import { BLOG_CATEGORY_LABELS, BLOG_CATEGORY_ORDER } from '@/types'
 
 // Get all categories for the dropdown menu
 const allCollections = await getBlogCollection()
 const allCategories = getUniqueCategories(allCollections)
-
-// Define category display names and filter allowed categories
-const categoryMap: Record<string, string> = {
-  'tech': 'Technical',
-  'daily': 'Daily Life',
-  'research': 'Research',
-  'journal': 'Month Journal'
-}
-
-// Define custom order (Research first)
-const categoryOrder = ['research', 'tech', 'daily', 'journal']
+const localeKey = Astro.currentLocale === 'en' ? 'en' : 'zh'
 
 // Filter and map categories with custom order
-const categories = categoryOrder
+const categories = BLOG_CATEGORY_ORDER
   .filter(cat => allCategories.includes(cat))
-  .map(cat => ({ slug: cat, name: categoryMap[cat] }))
+  .map(cat => ({ slug: cat, name: BLOG_CATEGORY_LABELS[localeKey][cat] }))
 
 // 处理 trailingSlash: 'never' 配置的辅助函数
 function getLocalizedUrl(locale: string | undefined, path: string) {
@@ -59,7 +50,7 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
       <div class='flex flex-col items-center justify-center md:flex-row'>
         {
           (config.header?.menu || []).map((item: any) => {
-            const isBlogMenu = item.link === '/blog/research' || item.title === 'Blog'
+            const isBlogMenu = item.link.startsWith('/blog/') || item.title === 'Blog'
             if (isBlogMenu && categories.length > 0) {
               return (
                 <div class='menu-item-with-dropdown relative w-full md:w-fit' style='position: relative;'>

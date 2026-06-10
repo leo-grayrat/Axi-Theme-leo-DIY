@@ -1,6 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
-
-export type BlogPostEntry = CollectionEntry<'blog'> | CollectionEntry<'blogEn'>
+import {
+  BLOG_CATEGORY_ORDER,
+  type BlogPostEntry,
+  type ContentEntry,
+  type LocalizedLongformEntry,
+  type LongformEntry,
+  type MomentEntry,
+  type NoteEntry
+} from '@/types'
 
 export const prod = import.meta.env.PROD
 
@@ -8,6 +15,18 @@ export const prod = import.meta.env.PROD
 export async function getBlogCollection() {
   return await getCollection('blog', ({ data }) => {
     // Not in production & draft is not false
+    return prod ? !data.draft : true
+  })
+}
+
+export async function getNotesCollection() {
+  return await getCollection('notes', ({ data }) => {
+    return prod ? !data.draft : true
+  })
+}
+
+export async function getMomentsCollection() {
+  return await getCollection('moments', ({ data }) => {
     return prod ? !data.draft : true
   })
 }
@@ -54,6 +73,26 @@ export async function getBlogCollectionEn() {
   return [...transformedEnglishPosts, ...fallbackPosts] as CollectionEntry<'blogEn'>[]
 }
 
+export async function getLongformCollection() {
+  const [blogs, notes] = await Promise.all([getBlogCollection(), getNotesCollection()])
+  return [...blogs, ...notes]
+}
+
+export async function getLocalizedLongformCollection() {
+  const [blogs, notes] = await Promise.all([getBlogCollectionEn(), getNotesCollection()])
+  return [...blogs, ...notes] as LocalizedLongformEntry[]
+}
+
+export async function getAllContentCollection() {
+  const [blogs, notes, moments] = await Promise.all([
+    getBlogCollection(),
+    getNotesCollection(),
+    getMomentsCollection()
+  ])
+
+  return [...blogs, ...notes, ...moments] as ContentEntry[]
+}
+
 export async function getPostCollections() {
   return await getCollection('postCollections')
 }
@@ -84,14 +123,14 @@ export async function getPostsForCollection(collection: CollectionEntry<'postCol
     .filter((post): post is BlogPostEntry => post !== undefined)
 }
 
-function getYearFromCollection(
-  collection: BlogPostEntry
+function getYearFromCollection<T extends { data: { updatedDate?: Date; publishDate: Date } }>(
+  collection: T
 ): number | undefined {
   const dateStr = collection.data.updatedDate ?? collection.data.publishDate
   return dateStr ? new Date(dateStr).getFullYear() : undefined
 }
 
-export function groupCollectionsByYear<T extends BlogPostEntry>(
+export function groupCollectionsByYear<T extends { data: { updatedDate?: Date; publishDate: Date } }>(
   collections: T[]
 ): [number, T[]][] {
   const collectionsByYear = collections.reduce((acc, collection) => {
@@ -111,7 +150,7 @@ export function groupCollectionsByYear<T extends BlogPostEntry>(
 }
 
 
-export function sortMDByDate<T extends BlogPostEntry>(collections: T[]): T[] {
+export function sortMDByDate<T extends { data: { updatedDate?: Date; publishDate: Date } }>(collections: T[]): T[] {
   return [...collections].sort((a, b) => {
     const aUpdatedDate = a.data.updatedDate ? new Date(a.data.updatedDate).valueOf() : 0
     const bUpdatedDate = b.data.updatedDate ? new Date(b.data.updatedDate).valueOf() : 0
@@ -125,17 +164,17 @@ export function sortMDByDate<T extends BlogPostEntry>(collections: T[]): T[] {
 }
 
 /** Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so. */
-export function getAllTags(collections: BlogPostEntry[]) {
+export function getAllTags<T extends { data: { tags: string[] } }>(collections: T[]) {
   return collections.flatMap((collection) => [...collection.data.tags])
 }
 
 /** Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so. */
-export function getUniqueTags(collections: BlogPostEntry[]) {
+export function getUniqueTags<T extends { data: { tags: string[] } }>(collections: T[]) {
   return [...new Set(getAllTags(collections))]
 }
 
 /** Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so. */
-export function getUniqueTagsWithCount(collections: BlogPostEntry[]): [string, number][] {
+export function getUniqueTagsWithCount<T extends { data: { tags: string[] } }>(collections: T[]): [string, number][] {
   return [
     ...getAllTags(collections).reduce(
       (acc, t) => acc.set(t, (acc.get(t) || 0) + 1),
@@ -153,7 +192,8 @@ export function getAllCategories(collections: BlogPostEntry[]) {
 
 /** Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so. */
 export function getUniqueCategories(collections: BlogPostEntry[]) {
-  return [...new Set(getAllCategories(collections))]
+  const allUniqueCategories = [...new Set(getAllCategories(collections))]
+  return BLOG_CATEGORY_ORDER.filter((category) => allUniqueCategories.includes(category))
 }
 
 /** Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so. */
@@ -169,4 +209,41 @@ export function getUniqueCategoriesWithCount(collections: BlogPostEntry[]): [str
 /** Filter collections by category */
 export function getCollectionsByCategory<T extends BlogPostEntry>(collections: T[], category: string): T[] {
   return collections.filter((collection) => collection.data.category === category)
+}
+
+export function getContentSection(entry: ContentEntry): 'blog' | 'notes' | 'moments' {
+  switch (entry.collection) {
+    case 'notes':
+      return 'notes'
+    case 'moments':
+      return 'moments'
+    default:
+      return 'blog'
+  }
+}
+
+export function getEntryPath(entry: ContentEntry) {
+  return `/${getContentSection(entry)}/${entry.id}`
+}
+
+export function getLocalizedEntryPath(entry: ContentEntry, locale: string | undefined) {
+  const path = getEntryPath(entry)
+
+  if (locale === 'en' && getContentSection(entry) === 'blog') {
+    return `/en${path}`
+  }
+
+  return path
+}
+
+export function isMomentEntry(entry: ContentEntry): entry is MomentEntry {
+  return entry.collection === 'moments'
+}
+
+export function isNoteEntry(entry: ContentEntry): entry is NoteEntry {
+  return entry.collection === 'notes'
+}
+
+export function isLongformEntry(entry: ContentEntry): entry is LongformEntry {
+  return entry.collection !== 'moments'
 }

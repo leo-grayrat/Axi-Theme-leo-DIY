@@ -7,23 +7,15 @@ import { getBlogCollection, getUniqueCategories, getCollectionsByCategory, getUn
 import { Button, Icon } from '@/components/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import config from '@/site-config'
+import { BLOG_CATEGORY_LABELS, BLOG_CATEGORY_ORDER } from '@/types'
 
 export const prerender = true
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const categoryMap: Record<string, string> = {
-    'tech': 'Technical',
-    'daily': 'Daily Life',
-    'research': 'Research',
-    'journal': 'Month Journal'
-  }
-  
-  const categoryOrder = ['research', 'tech', 'daily', 'journal']
-  
   const allCollections = await getBlogCollection()
   const allUniqueCategories = getUniqueCategories(allCollections)
-  
-  const uniqueCategories = categoryOrder.filter(cat => allUniqueCategories.includes(cat))
+
+  const uniqueCategories = BLOG_CATEGORY_ORDER.filter(cat => allUniqueCategories.includes(cat))
   
   return uniqueCategories.flatMap((category, index) => {
     const collections = sortMDByDate(getCollectionsByCategory(allCollections, category))
@@ -39,7 +31,7 @@ export const getStaticPaths = (async ({ paginate }) => {
     return paginate(collections, {
       params: { category },
       pageSize: config.content?.blogPageSize || 8,
-      props: { uniqueTags, collectionsCount, category, prevCategory, nextCategory, categoryMap }
+      props: { uniqueTags, collectionsCount, category, prevCategory, nextCategory }
     })
   })
 }) satisfies GetStaticPaths
@@ -51,12 +43,11 @@ interface Props {
   category: string
   prevCategory: string
   nextCategory: string
-  categoryMap: Record<string, string>
 }
 
-const { page, uniqueTags, collectionsCount, category, prevCategory, nextCategory, categoryMap: categoryMapProp } = Astro.props
+const { page, uniqueTags, collectionsCount, category, prevCategory, nextCategory } = Astro.props
 
-const categoryDisplayName = categoryMapProp[category] || category
+const categoryDisplayName = BLOG_CATEGORY_LABELS.zh[category as keyof typeof BLOG_CATEGORY_LABELS.zh] || category
 const postCollections = await getPostCollections()
 
 const meta = {
@@ -74,16 +65,16 @@ const meta = {
           <a 
             href={`/blog/${prevCategory}`}
             class='flex h-8 w-8 items-center justify-center transition-colors hover:text-primary'
-            title={`Previous: ${categoryMapProp[prevCategory]}`}
-            aria-label={`Go to ${categoryMapProp[prevCategory]}`}
+            title={`Previous: ${BLOG_CATEGORY_LABELS.zh[prevCategory as keyof typeof BLOG_CATEGORY_LABELS.zh] || prevCategory}`}
+            aria-label={`Go to ${BLOG_CATEGORY_LABELS.zh[prevCategory as keyof typeof BLOG_CATEGORY_LABELS.zh] || prevCategory}`}
           >
             <Icon name='up' class='size-5' />
           </a>
           <a 
             href={`/blog/${nextCategory}`}
             class='flex h-8 w-8 items-center justify-center transition-colors hover:text-primary'
-            title={`Next: ${categoryMapProp[nextCategory]}`}
-            aria-label={`Go to ${categoryMapProp[nextCategory]}`}
+            title={`Next: ${BLOG_CATEGORY_LABELS.zh[nextCategory as keyof typeof BLOG_CATEGORY_LABELS.zh] || nextCategory}`}
+            aria-label={`Go to ${BLOG_CATEGORY_LABELS.zh[nextCategory as keyof typeof BLOG_CATEGORY_LABELS.zh] || nextCategory}`}
           >
             <Icon name='chevron-down' class='size-5' />
           </a>
