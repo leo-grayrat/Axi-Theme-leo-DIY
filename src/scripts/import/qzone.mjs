@@ -3,6 +3,8 @@ import path from 'node:path'
 
 import {
   createRunContext,
+  formatImportStatus,
+  formatImportWarning,
   makeDescription,
   makeSlug,
   normalizeDate,
@@ -64,17 +66,17 @@ async function ensureStandardizedDir(standardizedDir) {
 }
 
 function buildDetailSection(entries) {
-  const lines = ['## Qzone Details', '']
+  const lines = ['## QQ 空间详情', '']
 
   for (const entry of entries) {
-    lines.push(`### ${entry.slug || entry.sourcePath || 'untitled'}`, '')
-    lines.push(`- Status: ${entry.status}`)
-    lines.push(`- Publish date: ${entry.publishDate || '(missing)'}`)
-    lines.push(`- Raw ref: ${entry.rawRef || '(missing)'}`)
-    lines.push(`- Image count: ${entry.imageCount ?? 0}`)
-    lines.push(`- Image order: ${entry.imageOrder || '(none)'}`)
+    lines.push(`### ${entry.slug || entry.sourcePath || '未命名'}`, '')
+    lines.push(`- 状态：${formatImportStatus(entry.status)}`)
+    lines.push(`- 发布时间：${entry.publishDate || '（缺失）'}`)
+    lines.push(`- 原始引用：${entry.rawRef || '（缺失）'}`)
+    lines.push(`- 图片数量：${entry.imageCount ?? 0}`)
+    lines.push(`- 图片顺序：${entry.imageOrder || '（无）'}`)
     if (entry.warnings?.length) {
-      lines.push(`- Warnings: ${entry.warnings.join(', ')}`)
+      lines.push(`- 警告：${entry.warnings.map((warning) => formatImportWarning(warning)).join('；')}`)
     }
     lines.push('')
   }
@@ -85,12 +87,12 @@ function buildDetailSection(entries) {
 const args = parseImportArgs(process.argv.slice(2))
 
 if (!args.input) {
-  throw new Error('qzone import requires --input <directory>.')
+  throw new Error('qzone 导入必须传入 --input <directory>。')
 }
 
 const standardizedDir = resolveStandardizedDir(args.input)
 if (!(await ensureStandardizedDir(standardizedDir))) {
-  throw new Error(`qzone import requires standardized samples under ${standardizedDir}. Run import:qzone-samples first.`)
+  throw new Error(`qzone 导入需要先在 ${standardizedDir} 下准备标准化样本。请先执行 import:qzone-samples。`)
 }
 
 const context = createRunContext('qzone', args)
@@ -108,7 +110,7 @@ for (const filePath of selectedFiles) {
 
     for (const [index, record] of records.entries()) {
       if (!isStandardizedRecord(record)) {
-        throw new Error(`Non-standardized qzone record found in ${relativePath}#${index}.`)
+        throw new Error(`${relativePath}#${index} 中发现了未标准化的 qzone 记录。`)
       }
 
       const candidate = normalizeStatus(record, `${relativePath}#${index}`)
@@ -125,7 +127,7 @@ for (const filePath of selectedFiles) {
       if (imageList.length > 0) {
         warnings.push('images-detected-but-not-imported-yet')
         context.warnings.push(
-          `Images detected for ${candidate.sourceId}; image localization is not implemented yet, so the report keeps the order but the content file stays text-only.`
+          `${candidate.sourceId} 检测到了图片；但图片本地化尚未实现，所以报告会保留图片顺序，正文文件仍然只写入文本。`
         )
       }
 
@@ -186,4 +188,4 @@ for (const filePath of selectedFiles) {
 const artifacts = await writeRunArtifacts(context, entries)
 const detailSection = buildDetailSection(entries)
 await fs.appendFile(artifacts.reportMdPath, `\n${detailSection}\n`, 'utf8')
-console.log(`qzone report: ${artifacts.reportMdPath}`)
+console.log(`QQ 空间导入报告：${artifacts.reportMdPath}`)

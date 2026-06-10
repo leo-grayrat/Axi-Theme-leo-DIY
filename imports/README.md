@@ -1,5 +1,7 @@
 # Import Workspace
 
+Chinese version: [README_cn.md](./README_cn.md)
+
 This directory is reserved for migration tooling inputs and reports.
 
 Recommended local-only structure:

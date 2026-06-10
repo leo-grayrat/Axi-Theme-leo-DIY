@@ -418,47 +418,47 @@ export async function writeRunArtifacts(context, entries) {
   }
 
   const markdownLines = [
-    `# Import Report: ${context.sourceType}`,
+    `# 导入报告：${context.sourceType}`,
     '',
-    `- Generated at: ${reportPayload.generatedAt}`,
-    `- Dry run: ${context.args.dryRun ? 'yes' : 'no'}`,
-    `- Input: ${context.args.input || '(missing)'}`,
+    `- 生成时间：${reportPayload.generatedAt}`,
+    `- Dry run：${context.args.dryRun ? '是' : '否'}`,
+    `- 输入目录：${context.args.input || '（缺失）'}`,
     '',
-    '## Summary',
+    '## 摘要',
     '',
-    `- Scanned: ${context.summary.scanned}`,
-    `- Would create: ${context.summary.wouldCreate}`,
-    `- Would update: ${context.summary.wouldUpdate}`,
-    `- Created: ${context.summary.created}`,
-    `- Updated: ${context.summary.updated}`,
-    `- Skipped: ${context.summary.skipped}`,
-    `- Review queue: ${context.summary.reviewed}`,
-    `- Failed: ${context.summary.failed}`,
+    `- 扫描文件：${context.summary.scanned}`,
+    `- 将创建：${context.summary.wouldCreate}`,
+    `- 将更新：${context.summary.wouldUpdate}`,
+    `- 已创建：${context.summary.created}`,
+    `- 已更新：${context.summary.updated}`,
+    `- 已跳过：${context.summary.skipped}`,
+    `- 人工审核队列：${context.summary.reviewed}`,
+    `- 失败：${context.summary.failed}`,
     ''
   ]
 
   if (entries.length > 0) {
-    markdownLines.push('## Entries', '')
+    markdownLines.push('## 条目', '')
     for (const entry of entries) {
       markdownLines.push(
-        `- [${entry.status}] ${entry.title || entry.slug || entry.sourcePath || 'Untitled'} -> ${entry.section || 'n/a'} (${entry.targetPath || 'no target'})`
+        `- [${formatImportStatus(entry.status)}] ${entry.title || entry.slug || entry.sourcePath || '未命名'} -> ${formatImportSection(entry.section)} (${entry.targetPath || '无目标文件'})`
       )
     }
     markdownLines.push('')
   }
 
   if (context.review.length > 0) {
-    markdownLines.push('## Review Queue', '')
+    markdownLines.push('## 人工审核队列', '')
     for (const item of context.review) {
-      markdownLines.push(`- ${item.reason}: ${item.title || item.slug || item.sourcePath}`)
+      markdownLines.push(`- ${formatImportReason(item.reason)}: ${item.title || item.slug || item.sourcePath}`)
     }
     markdownLines.push('')
   }
 
   if (context.warnings.length > 0) {
-    markdownLines.push('## Warnings', '')
+    markdownLines.push('## 警告', '')
     for (const warning of context.warnings) {
-      markdownLines.push(`- ${warning}`)
+      markdownLines.push(`- ${formatImportWarning(warning)}`)
     }
     markdownLines.push('')
   }
@@ -496,4 +496,47 @@ export function normalizeTags(value) {
     .flatMap((entry) => String(entry).split(','))
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean)
+}
+
+export function formatImportStatus(status) {
+  const labels = {
+    created: '已创建',
+    failed: '失败',
+    review: '待人工审核',
+    skipped: '已跳过',
+    updated: '已更新',
+    'would-create': '将创建',
+    'would-update': '将更新'
+  }
+
+  return labels[status] || status || '未知状态'
+}
+
+export function formatImportSection(section) {
+  const labels = {
+    blog: '博客',
+    moments: '动态',
+    notes: '笔记'
+  }
+
+  return labels[section] || section || '未知分区'
+}
+
+export function formatImportReason(reason) {
+  const labels = {
+    'long-qzone-status': 'QQ 空间长说说，需人工确认去向'
+  }
+
+  return labels[reason] || reason || '未分类原因'
+}
+
+export function formatImportWarning(warning) {
+  const labels = {
+    'images-detected-but-not-imported-yet': '检测到图片，但图片本地化尚未实现',
+    'missing-content': '未检测到正文',
+    'missing-publish-date': '未检测到发布时间，使用了回退值',
+    'no-images-detected': '未检测到图片'
+  }
+
+  return labels[warning] || warning || '未分类警告'
 }

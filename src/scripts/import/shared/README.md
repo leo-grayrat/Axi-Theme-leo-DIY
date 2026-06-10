@@ -1,5 +1,7 @@
 # Import Script Notes
 
+Chinese version: [README_cn.md](./README_cn.md)
+
 These scripts are intentionally conservative.
 
 Current defaults:
