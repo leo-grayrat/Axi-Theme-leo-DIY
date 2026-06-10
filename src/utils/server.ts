@@ -93,6 +93,15 @@ export async function getAllContentCollection() {
   return [...blogs, ...notes, ...moments] as ContentEntry[]
 }
 
+export async function getLocalizedContentCollection() {
+  const [longforms, moments] = await Promise.all([
+    getLocalizedLongformCollection(),
+    getMomentsCollection()
+  ])
+
+  return [...longforms, ...moments] as ContentEntry[]
+}
+
 export async function getPostCollections() {
   return await getCollection('postCollections')
 }

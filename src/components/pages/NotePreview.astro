@@ -8,9 +8,10 @@ import { FormattedDate, Icon } from '@/components/user'
 interface Props {
   note: NoteEntry
   class?: string
+  sectionLabel?: string
 }
 
-const { note, class: className } = Astro.props
+const { note, class: className, sectionLabel } = Astro.props
 const href = getLocalizedEntryPath(note, Astro.currentLocale)
 const noteDate = note.data.updatedDate ?? note.data.publishDate
 
@@ -28,6 +29,13 @@ const statusLabelMap = {
     class='group block rounded-2xl border border-border bg-card/70 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:bg-muted/60'
   >
     <div class='mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+      {
+        sectionLabel && (
+          <span class='inline-flex items-center rounded-full border border-border bg-background/70 px-2 py-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground'>
+            {sectionLabel}
+          </span>
+        )
+      }
       <FormattedDate date={noteDate} />
       {
         note.data.notebook && (

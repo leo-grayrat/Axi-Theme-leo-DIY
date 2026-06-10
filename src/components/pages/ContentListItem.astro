@@ -1,0 +1,33 @@
+---
+import type { ContentEntry } from '@/types'
+
+import { isMomentEntry, isNoteEntry } from '@/server'
+import MomentCard from './MomentCard.astro'
+import NotePreview from './NotePreview.astro'
+import PostPreview from './PostPreview.astro'
+
+interface Props {
+  entry: ContentEntry
+  detailed?: boolean
+  class?: string
+  showSection?: boolean
+}
+
+const { entry, detailed = false, class: className, showSection = false } = Astro.props
+const sectionLabelMap = {
+  blog: 'Blog',
+  moments: 'Moments',
+  notes: 'Notes'
+} as const
+const sectionLabel = showSection ? sectionLabelMap[entry.collection === 'blogEn' ? 'blog' : entry.collection] : undefined
+---
+
+{
+  isMomentEntry(entry) ? (
+    <MomentCard moment={entry} class={className} sectionLabel={sectionLabel} />
+  ) : isNoteEntry(entry) ? (
+    <NotePreview note={entry} class={className} sectionLabel={sectionLabel} />
+  ) : (
+    <PostPreview post={entry} {detailed} class={className} sectionLabel={sectionLabel} />
+  )
+}

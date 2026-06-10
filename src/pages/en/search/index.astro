@@ -5,7 +5,7 @@ import PageLayout from '@/layouts/BaseLayout.astro'
 import { integ } from '@/site-config'
 
 const meta = {
-  description: 'Search relative posts of the whole blog',
+  description: 'Search across blog posts, notes, and moments.',
   title: 'Search'
 }
 ---
@@ -21,7 +21,7 @@ const meta = {
       {
         integ.pagefind ? (
           <>
-            <p>Enter a search term or phrase to search the blog.</p>
+            <p>Enter a search term or phrase to search Blog, Notes, and Moments together.</p>
             <PFSearch />
           </>
         ) : (

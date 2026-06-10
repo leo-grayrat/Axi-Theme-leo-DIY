@@ -12,9 +12,10 @@ type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
   post: LongformEntry
   detailed?: boolean
   class?: string
+  sectionLabel?: string
 }
 
-const { as: Tag = 'div', post, detailed = false, class: className } = Astro.props
+const { as: Tag = 'div', post, detailed = false, class: className, sectionLabel } = Astro.props
 
 const { data } = post
 const { remarkPluginFrontmatter } = await render(post)
@@ -72,6 +73,13 @@ const tagBasePath = Astro.currentLocale === 'en' ? '/en/tags' : '/tags'
     <FormattedDate class='min-w-[95px] py-1 text-xs' date={postDate} />
 
     <Tag class='z-10 flex-grow'>
+      {
+        sectionLabel && (
+          <div class='mb-2 inline-flex rounded-full border border-border bg-background/70 px-2 py-0.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground'>
+            {sectionLabel}
+          </div>
+        )
+      }
       <div class='flex justify-between'>
         <div class={detailed && 'font-medium'}>
           {data.draft && <span class='text-red-500'>(Draft) </span>}

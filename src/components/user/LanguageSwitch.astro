@@ -1,79 +1,63 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
+
 import Icon from './Icon.astro'
 
-// 获取当前语言
-const currentLocale = Astro.currentLocale || 'zh'
-
-// 定义语言映射
+const currentLocale = Astro.currentLocale === 'en' ? 'en' : 'zh'
+const targetLocale = currentLocale === 'zh' ? 'en' : 'zh'
 const languages = {
-  zh: '中文',
-  en: 'English'
+  en: 'EN',
+  zh: 'ZH'
 } as const
 
-// 类型安全的当前语言
-const safeCurrentLocale = (currentLocale === 'zh' || currentLocale === 'en') ? currentLocale : 'zh'
-
-// 计算目标语言
-const targetLocale = safeCurrentLocale === 'zh' ? 'en' : 'zh'
-
-// 获取当前页面路径（不包含语言前缀）
 const currentPath = Astro.url.pathname
-let pagePath = ''
+const normalizedCurrentPath =
+  currentPath !== '/' && currentPath.endsWith('/') ? currentPath.slice(0, -1) : currentPath
+const pagePath =
+  currentLocale === 'en'
+    ? normalizedCurrentPath === '/en'
+      ? '/'
+      : normalizedCurrentPath.replace(/^\/en/, '') || '/'
+    : normalizedCurrentPath
 
-if (safeCurrentLocale === 'en') {
-  if (currentPath === '/en') {
-    // 英文首页
-    pagePath = '/'
-  } else if (currentPath.startsWith('/en/')) {
-    // 英文其他页面，移除 /en/ 前缀
-    pagePath = currentPath.slice(3) || '/'
-  } else {
-    // 默认情况
-    pagePath = currentPath
-  }
-} else if (safeCurrentLocale === 'zh') {
-  // 如果是中文页面，直接使用路径
-  pagePath = currentPath
-} else {
-  // 默认情况
-  pagePath = currentPath
-}
+const isChineseOnlyPage =
+  pagePath === '/notes' ||
+  pagePath.startsWith('/notes/') ||
+  pagePath === '/moments' ||
+  pagePath.startsWith('/moments/')
 
-// 生成目标语言的 URL
-let targetUrl = getRelativeLocaleUrl(targetLocale, pagePath)
+let targetUrl =
+  currentLocale === 'zh' && isChineseOnlyPage
+    ? '/en'
+    : getRelativeLocaleUrl(targetLocale, pagePath)
 
-// 处理 trailingSlash: 'never' 配置
-// 移除尾部斜杠（除了根路径 /）
 if (targetUrl !== '/' && targetUrl.endsWith('/')) {
   targetUrl = targetUrl.slice(0, -1)
 }
 ---
 
-<button 
-  id="language-switch-btn"
-  class="box-content rounded-md border p-1.5 transition-colors hover:bg-border md:group-[.not-top]:rounded-xl"
-  title={`切换到${languages[targetLocale]}`}
+<button
+  id='language-switch-btn'
+  class='box-content rounded-md border p-1.5 transition-colors hover:bg-border md:group-[.not-top]:rounded-xl'
+  title={`Switch to ${languages[targetLocale]}`}
   data-target-url={targetUrl}
 >
-  <span class="sr-only">{`切换到${languages[targetLocale]}`}</span>
-  <div class="flex items-center gap-1">
-    <Icon name="earth" class="size-4" />
-    <span class="text-xs font-medium">{languages[safeCurrentLocale]}</span>
+  <span class='sr-only'>{`Switch to ${languages[targetLocale]}`}</span>
+  <div class='flex items-center gap-1'>
+    <Icon name='earth' class='size-4' />
+    <span class='text-xs font-medium'>{languages[currentLocale]}</span>
   </div>
 </button>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const switchBtn = document.getElementById('language-switch-btn') as HTMLButtonElement
-    
-    if (switchBtn) {
-      switchBtn.addEventListener('click', () => {
-        const targetUrl = switchBtn.dataset.targetUrl
-        if (targetUrl) {
-          window.location.href = targetUrl
-        }
-      })
-    }
+    const switchBtn = document.getElementById('language-switch-btn') as HTMLButtonElement | null
+
+    switchBtn?.addEventListener('click', () => {
+      const targetUrl = switchBtn.dataset.targetUrl
+      if (targetUrl) {
+        window.location.href = targetUrl
+      }
+    })
   })
-</script> 
+</script>

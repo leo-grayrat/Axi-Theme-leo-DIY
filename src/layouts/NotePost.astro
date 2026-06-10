@@ -49,7 +49,7 @@ const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--tw-tex
 >
   {!!headings.length && <TOC {headings} slot='sidebar' />}
 
-  <Hero data={data} {remarkPluginFrontmatter} path={Astro.url.pathname} tagHrefBase={false} slot='header' />
+  <Hero data={data} {remarkPluginFrontmatter} path={Astro.url.pathname} slot='header' />
 
   <slot />
 
